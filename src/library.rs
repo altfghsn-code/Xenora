@@ -33,6 +33,12 @@ pub struct Config {
     pub pause_fullscreen: bool,
     pub paused: bool,
     pub material: String,
+    pub theme: String,
+    pub opacity: f64,
+    pub favorites: Vec<String>,
+    /// 0 = config dari versi UI lama.
+    #[serde(default)]
+    pub ui_version: u32,
     pub items: Vec<Item>,
 }
 
@@ -43,7 +49,11 @@ impl Default for Config {
             volume: 0.6,
             pause_fullscreen: true,
             paused: false,
-            material: "acrylic".into(),
+            material: "transparent".into(),
+            theme: "midnight".into(),
+            opacity: 0.84,
+            favorites: Vec::new(),
+            ui_version: 2,
             items: Vec::new(),
         }
     }
@@ -62,11 +72,17 @@ impl Config {
     pub fn load() -> Self {
         let path = config_path();
         let Ok(text) = std::fs::read_to_string(&path) else { return Self::default() };
-        serde_json::from_str(&text).unwrap_or_else(|_| {
+        let mut config: Config = serde_json::from_str(&text).unwrap_or_else(|_| {
             // Jangan timpa config rusak tanpa cadangan.
             let _ = std::fs::copy(&path, path.with_extension("json.bak"));
             Self::default()
-        })
+        });
+        if config.ui_version < 2 {
+            // Default lama (acrylic) tampak keputihan di sebagian PC.
+            config.material = "transparent".into();
+            config.ui_version = 2;
+        }
+        config
     }
 
     pub fn save(&self) {
@@ -101,7 +117,8 @@ impl Config {
 }
 
 pub fn builtin() -> Vec<Item> {
-    [("ocean", "Langit & Laut"), ("aurora", "Aurora Malam"), ("smoke", "Black Smoke"), ("stars", "Hujan Bintang")]
+    [("ocean", "Langit & Laut"), ("aurora", "Aurora Malam"), ("smoke", "Black Smoke"), ("stars", "Hujan Bintang"),
+        ("wave", "Network Wave"), ("synth", "Synthwave"), ("matrix", "Matrix Rain"), ("hexes", "Infinite Hexes")]
         .into_iter()
         .map(|(key, name)| Item {
             id: format!("scene-{key}"),

@@ -17,7 +17,7 @@ use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
 use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
-use tao::window::{Window, WindowBuilder};
+use tao::window::{Theme, Window, WindowBuilder};
 use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use wry::{NewWindowResponse, WebContext, WebView, WebViewBuilder};
@@ -184,12 +184,20 @@ impl App {
 
     fn push_state(&self) {
         let items: Vec<Value> = self.config.all_items().iter()
-            .map(|i| json!({
+            .map(|i| {
+                let meta = (i.kind != Kind::Scene).then(|| std::fs::metadata(i.root.join(&i.file)).ok()).flatten();
+                json!({
+                "favorite": self.config.favorites.contains(&i.id),
+                "size": meta.as_ref().map(|m| m.len()),
+                "modified": meta.and_then(|m| m.modified().ok())
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map(|d| d.as_secs()),
                 "id": i.id, "name": i.name, "kind": i.kind,
                 "scene": (i.kind == Kind::Scene).then_some(&i.file),
                 "media": format!("/wp/{}/{}", i.id, server::encode(&i.file)),
                 "thumb": i.thumb.as_ref().map(|_| format!("/thumb/{}", i.id)),
-            }))
+            })
+            })
             .collect();
         let state = json!({
             "items": items,
@@ -199,6 +207,8 @@ impl App {
             "pauseFullscreen": self.config.pause_fullscreen,
             "autostart": win::autostart_enabled(),
             "material": self.config.material,
+            "theme": self.config.theme,
+            "opacity": self.config.opacity,
             "notice": self.notice,
         });
         let _ = self.ui.evaluate_script(&format!("window.setState?.({state})"));
@@ -209,20 +219,29 @@ impl App {
         let _ = window_vibrancy::clear_mica(w);
         let _ = window_vibrancy::clear_acrylic(w);
         let ok = match self.config.material.as_str() {
+            // Tanpa efek DWM: tembus pandang murni lewat alpha CSS.
+            "transparent" | "solid" => true,
             "mica" => window_vibrancy::apply_mica(w, Some(true)).is_ok(),
-            "glass" => window_vibrancy::apply_acrylic(w, Some((20, 30, 50, 20))).is_ok(),
-            _ => window_vibrancy::apply_acrylic(w, Some((18, 28, 48, 120))).is_ok(),
+            _ => window_vibrancy::apply_acrylic(w, Some((12, 16, 24, 150))).is_ok(),
         };
         // Windows lama tanpa efek: UI memakai latar pekat.
-        let _ = self.ui.evaluate_script(&format!("document.body.classList.toggle('solid', {})", !ok));
+        let _ = self.ui.evaluate_script(&format!("document.body.classList.toggle('solid', {})",
+            !ok || self.config.material == "solid"));
     }
 
     fn show_ui(&mut self) {
         self.notice.clear();
         self.push_state();
+        let _ = self.ui.set_visible(true);
         self.ui_window.set_visible(true);
         self.ui_window.set_minimized(false);
         self.ui_window.set_focus();
+    }
+
+    /// Menyembunyikan webview juga, supaya animasi pratinjau berhenti.
+    fn hide_ui(&self) {
+        self.ui_window.set_visible(false);
+        let _ = self.ui.set_visible(false);
     }
 
     fn select(&mut self, id: &str) {
@@ -295,9 +314,28 @@ impl App {
                 self.config.material = value.as_str().unwrap_or("acrylic").into();
                 self.apply_material();
             }
+            "theme" => self.config.theme = value.as_str().unwrap_or("midnight").into(),
+            "opacity" => self.config.opacity = value.as_f64().unwrap_or(0.84).clamp(0.4, 1.0),
+            "favorite" => {
+                let id = value.as_str().unwrap_or("").to_string();
+                match self.config.favorites.iter().position(|f| *f == id) {
+                    Some(index) => { self.config.favorites.remove(index); }
+                    None => self.config.favorites.push(id),
+                }
+            }
+            "rename" => {
+                let name = value["name"].as_str().unwrap_or("").trim().to_string();
+                if let Some(item) = self.config.items.iter_mut().find(|i| value["id"] == i.id.as_str()) {
+                    if !name.is_empty() {
+                        item.name = name;
+                    }
+                }
+                self.sync_library();
+            }
             "remove" => {
                 let id = value.as_str().unwrap_or("");
                 self.config.items.retain(|i| i.id != id);
+                self.config.favorites.retain(|f| f != id);
                 self.sync_library();
                 if self.config.current == id {
                     self.select("scene-ocean");
@@ -307,12 +345,12 @@ impl App {
             "workshop" => return win::open_url(WORKSHOP),
             "drag" => return { let _ = self.ui_window.drag_window(); },
             "minimize" => return self.ui_window.set_minimized(true),
-            "hide" => return self.ui_window.set_visible(false),
+            "hide" => return self.hide_ui(),
             _ => return,
         }
         self.apply_playback();
         // Saat slider digeser, simpan belakangan (lewat "save").
-        if msg["cmd"] != "volume" {
+        if msg["cmd"] != "volume" && msg["cmd"] != "opacity" {
             self.config.save();
             self.push_state();
         }
@@ -363,16 +401,16 @@ fn build_ui(
         .with_decorations(false)
         .with_transparent(true)
         .with_undecorated_shadow(true)
-        .with_inner_size(LogicalSize::new(800.0, 760.0))
-        .with_min_inner_size(LogicalSize::new(560.0, 520.0))
+        .with_theme(Some(Theme::Dark))
+        .with_inner_size(LogicalSize::new(1140.0, 700.0))
+        .with_min_inner_size(LogicalSize::new(900.0, 560.0))
         .with_visible(false)
         .build(target)?;
     if let Some(m) = target.primary_monitor() {
-        // Posisi tengah-bawah, seperti panel di atas taskbar.
         let (pos, screen) = (m.position(), m.size());
         let size = window.outer_size();
         let x = pos.x + (screen.width as i32 - size.width as i32) / 2;
-        let y = pos.y + screen.height as i32 - size.height as i32 - (64.0 * m.scale_factor()) as i32;
+        let y = pos.y + (screen.height as i32 - size.height as i32) / 2;
         window.set_outer_position(PhysicalPosition::new(x.max(pos.x), y.max(pos.y)));
     }
     let view = webview(context, items)
@@ -385,6 +423,7 @@ fn build_ui(
             }
         })
         .build(&window)?;
+    view.set_visible(false)?;
     Ok((window, view))
 }
 
@@ -433,7 +472,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             Event::WindowEvent { window_id, event: WindowEvent::CloseRequested, .. }
-                if window_id == app.ui_window.id() => app.ui_window.set_visible(false),
+                if window_id == app.ui_window.id() => app.hide_ui(),
             Event::UserEvent(event) => match event {
                 UserEvent::Ipc(body) => app.handle_ipc(&body),
                 UserEvent::ShowUi => app.show_ui(),

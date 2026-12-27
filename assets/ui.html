@@ -3,167 +3,335 @@
 <meta charset="utf-8">
 <title>Xenora</title>
 <style>
-:root{--accent:#e95420;--text:#eef2f8;--dim:#aab6c9;--tint:rgba(18,30,52,.42);--line:rgba(255,255,255,.1)}
+:root{--bg:18,21,27;--surface:255,255,255;--accent:#a8cdf5;--on:#0d2238;--card:#1d2a3d;--alpha:.84}
+body[data-theme=amoled]{--bg:0,0,0;--accent:#e8e8ee;--on:#101014;--card:#141418}
+body[data-theme=ocean]{--bg:6,30,44;--accent:#6fe0e6;--on:#032a2e;--card:#0d3a4c}
+body[data-theme=sakura]{--bg:42,20,34;--accent:#ffb0cf;--on:#46102a;--card:#4a2339}
+body[data-theme=emerald]{--bg:9,30,22;--accent:#8ce8b4;--on:#06301c;--card:#133a2a}
+body[data-theme=crimson]{--bg:34,11,15;--accent:#ff9a9a;--on:#440a10;--card:#44181f}
+body[data-theme=violet]{--bg:24,17,45;--accent:#c6b2ff;--on:#22104f;--card:#2e2355}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:transparent;overflow:hidden;user-select:none}
-body{font:14px "Segoe UI Variable Text","Segoe UI",Ubuntu,sans-serif;color:var(--text)}
-.panel{height:100%;display:flex;flex-direction:column;padding:14px 20px 14px;background:var(--tint);
-  border:1px solid var(--line)}
-body[data-material=mica]{--tint:rgba(24,28,38,.55)}
-body[data-material=glass]{--tint:linear-gradient(145deg,rgba(255,255,255,.14),rgba(120,160,220,.05) 40%,rgba(10,20,40,.22))}
-body.solid .panel{background:linear-gradient(160deg,#22365a,#131b2b)}
-header{display:flex;align-items:center;gap:8px;padding-bottom:12px;cursor:default}
-#title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#status{color:var(--dim);white-space:nowrap;flex:1}
-button,select,input{font:inherit;color:inherit;border:0;outline:none}
-button{background:transparent;border-radius:8px;cursor:pointer}
-button:focus-visible,.card:focus-visible,.switch:focus-visible+span,select:focus-visible{outline:2px solid var(--accent)}
-.win{width:30px;height:28px;color:var(--dim)}
-.win:hover{background:rgba(255,255,255,.12);color:#fff}
-#search{width:100%;background:rgba(255,255,255,.08);border-radius:18px;padding:9px 14px}
-#search:focus{background:rgba(255,255,255,.14)}
-#notice{color:#ffd7a8;font-size:12px;min-height:8px;padding:4px 4px 0}
-#grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
-  gap:8px;align-content:start;padding:6px 2px}
-#grid::-webkit-scrollbar{width:7px}
-#grid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:4px}
-.card{position:relative;border:2px solid transparent;border-radius:10px;padding:4px;cursor:pointer;min-width:0}
-.card:hover{background:rgba(255,255,255,.08)}
-.card.active{border-color:var(--accent);background:rgba(233,84,32,.1)}
-.shot{position:relative;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:linear-gradient(135deg,#2b3a67,#101522)}
-.shot>img,.shot>video,.shot>canvas{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:700;
-  padding:1px 8px;border-radius:9px;background:#2e8b57}
-.badge.web{background:#2f6fd0}.badge.video{background:#c0454a}.badge.image{background:#8552c4}
-.name{font-size:12px;color:var(--dim);padding:5px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.remove{position:absolute;right:8px;top:8px;width:22px;height:22px;background:rgba(0,0,0,.65);display:none}
-.card:hover .remove,.card:focus-within .remove{display:block}
-footer{border-top:1px solid var(--line);padding-top:10px}
-.row{display:flex;align-items:center;gap:10px;min-height:34px}
-.row>.label{flex:1}
-input[type=range]{flex:1;appearance:none;height:4px;border-radius:2px;
-  background:linear-gradient(90deg,var(--accent) var(--p,0%),rgba(255,255,255,.16) var(--p,0%))}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#eee;cursor:pointer}
-.switch{position:absolute;opacity:0;width:44px;height:24px;cursor:pointer;z-index:1}
-.toggle{position:relative;width:44px;height:24px}
-.toggle span{display:block;width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,.2);transition:.15s}
-.toggle span::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s}
-.switch:checked+span{background:var(--accent)}
-.switch:checked+span::after{left:23px}
-.actions{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
-.actions button{background:rgba(255,255,255,.09);padding:7px 12px}
-.actions button:hover{background:rgba(255,255,255,.18)}
-select{background:rgba(255,255,255,.1);border-radius:8px;padding:5px 10px}
-option{background:#1c2638}
+body{font:13px "Segoe UI Variable Text","Segoe UI",sans-serif;color:#eef1f7}
+.app{height:100%;display:flex;flex-direction:column;background:rgba(var(--bg),var(--alpha));border:1px solid rgba(var(--surface),.12)}
+body.solid .app{background:rgb(var(--bg))}
+button,input,select{font:inherit;color:inherit;border:0;outline:none;background:transparent}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header{display:flex;align-items:center;gap:12px;height:46px;padding:0 6px 0 16px;flex:none}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:.3px}
+.logo{width:20px;height:20px;border-radius:6px;background:var(--accent);color:var(--on);display:grid;place-items:center;font-size:12px}
+.spacer{flex:1;align-self:stretch}
+#search{width:240px;background:rgba(var(--surface),.08);border-radius:16px;padding:6px 14px}
+.win{width:38px;height:30px;border-radius:7px;color:#b7bfcc}
+.win:hover{background:rgba(var(--surface),.12);color:#fff}
+.win.close:hover{background:#c42b1c}
+
+.body{flex:1;min-height:0;display:flex;gap:10px;padding:0 10px 10px}
+nav{width:68px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;background:rgba(var(--surface),.05);border-radius:14px}
+nav button{width:60px;padding:6px 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#b7bfcc}
+nav button:hover{background:rgba(var(--surface),.1)}
+nav button.on{background:var(--accent);color:var(--on);font-weight:600}
+nav .push{margin-top:auto}
+
+main{flex:1;min-width:0;background:rgba(var(--surface),.04);border-radius:14px;overflow-y:auto;padding:10px}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:rgba(var(--surface),.2);border-radius:4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;
+  background:var(--card);min-width:0;transition:transform .12s}
+.card:hover{transform:translateY(-2px)}
+.card.on{border-color:var(--accent)}
+.shot{position:relative;aspect-ratio:5/6;overflow:hidden;background:#10141c}
+.shot>*{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.shot .live{position:absolute;left:7px;top:7px;width:auto;height:auto;background:var(--accent);color:var(--on);
+  border-radius:8px;padding:1px 7px;font-size:10px;font-weight:700}
+.label{display:flex;align-items:center;gap:6px;padding:8px 9px;min-height:38px}
+.label span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.label svg{width:14px;height:14px;opacity:.75}
+.empty{padding:40px;text-align:center;color:#9aa4b4}
+
+aside{width:272px;flex:none;overflow-y:auto;background:rgba(var(--surface),.06);border-radius:14px;padding:14px;text-align:center}
+#big{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#10141c}
+#big>*{width:100%;height:100%;object-fit:cover;display:block}
+h1{font-size:17px;margin-top:12px;overflow-wrap:anywhere}
+h1 input{width:100%;text-align:center;background:rgba(var(--surface),.1);border-radius:8px;padding:2px}
+.sub{color:#9aa4b4;margin:2px 0 10px}
+.actions{display:flex;gap:6px}
+.actions button{width:36px;height:34px;border-radius:17px;background:rgba(var(--surface),.1);display:grid;place-items:center;flex:none}
+.actions button:hover:enabled{background:rgba(var(--surface),.2)}
+.actions button:disabled{opacity:.3;cursor:default}
+.actions #set{flex:1;width:auto;background:var(--accent);color:var(--on);font-weight:700}
+.actions #set:hover{filter:brightness(1.08)}
+.actions button.fav{color:#ffd45c}.actions button.fav svg{fill:currentColor}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;padding:10px;border-radius:12px;
+  background:rgba(var(--surface),.06);text-align:left;font-size:12px;color:#c4cbd7}
+.box{border:1px solid rgba(var(--surface),.12);border-radius:12px;padding:10px;text-align:left}
+.row{display:flex;align-items:center;gap:8px;min-height:30px}
+.row>span:first-child{flex:1}
+input[type=range]{appearance:none;height:4px;border-radius:2px;width:120px;
+  background:linear-gradient(90deg,var(--accent) var(--p,0%),rgba(var(--surface),.18) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;cursor:pointer}
+input[type=checkbox]{appearance:none;width:36px;height:20px;border-radius:10px;background:rgba(var(--surface),.2);position:relative;cursor:pointer;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::after{left:19px;background:var(--on)}
+
+.page{max-width:560px;display:none;padding:6px}
+.page h2{font-size:15px;margin:8px 0}
+.page p{color:#9aa4b4;margin-bottom:10px}
+.big-btn{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:12px;background:rgba(var(--surface),.08)}
+.big-btn:hover{background:rgba(var(--surface),.16)}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.theme{border:2px solid transparent;border-radius:12px;padding:10px 6px;background:rgba(var(--surface),.07)}
+.theme i{display:block;height:26px;border-radius:7px;margin-bottom:6px}
+.theme.on{border-color:var(--accent)}
+select{background:rgba(var(--surface),.12);border-radius:8px;padding:5px 10px}
+option{background:rgb(var(--bg))}
+#notice{color:#ffd7a8;margin-bottom:8px}#notice:empty{display:none}
 </style>
-<body data-material="acrylic">
-<div class="panel">
+<body data-theme="midnight">
+<div class="app">
   <header id="bar">
-    <span id="title">Xenora</span><span id="status"></span>
-    <button class="win" data-cmd="minimize" title="Kecilkan" aria-label="Kecilkan">&#x2013;</button>
-    <button class="win" data-cmd="hide" title="Tutup ke tray" aria-label="Tutup">&#x2715;</button>
+    <div class="brand"><span class="logo">✕</span>Xenora</div>
+    <div class="spacer"></div>
+    <input id="search" type="search" placeholder="Cari wallpaper…" autocomplete="off">
+    <div>
+      <button class="win" data-cmd="minimize" aria-label="Kecilkan">–</button>
+      <button class="win close" data-cmd="hide" aria-label="Tutup ke tray">✕</button>
+    </div>
   </header>
-  <input id="search" type="search" placeholder="Cari wallpaper…" autocomplete="off">
-  <div id="notice" role="status"></div>
-  <main id="grid"></main>
-  <footer>
-    <div class="row">
-      <button class="win" id="pause" title="Jeda / putar" aria-label="Jeda atau putar"></button>
-      <span aria-hidden="true">🔊</span>
-      <input id="volume" type="range" min="0" max="100" aria-label="Volume">
-    </div>
-    <label class="row"><span class="label">Jeda otomatis saat ada aplikasi layar penuh</span>
-      <span class="toggle"><input type="checkbox" class="switch" id="pauseFullscreen"><span></span></span></label>
-    <label class="row"><span class="label">Jalankan saat Windows menyala</span>
-      <span class="toggle"><input type="checkbox" class="switch" id="autostart"><span></span></span></label>
-    <label class="row"><span class="label">Gaya jendela</span>
-      <select id="material">
-        <option value="acrylic">Acrylic</option><option value="mica">Mica</option><option value="glass">Glass</option>
-      </select></label>
-    <div class="actions">
-      <button data-cmd="add" data-value="files">+ Tambah file</button>
-      <button data-cmd="add" data-value="folder">+ Tambah folder</button>
-      <button data-cmd="add" data-value="engine">Impor Wallpaper Engine</button>
-      <button data-cmd="random">Wallpaper acak</button>
-      <button data-cmd="workshop">Buka Steam Workshop</button>
-    </div>
-  </footer>
+  <div class="body">
+    <nav id="nav"></nav>
+    <main>
+      <div id="notice" role="status"></div>
+      <div id="grid"></div>
+      <section class="page" id="page-add">
+        <h2>Tambah wallpaper</h2>
+        <p>Video, gambar/GIF, atau halaman HTML.</p>
+        <button class="big-btn" data-cmd="add" data-value="files">Tambah file</button>
+        <button class="big-btn" data-cmd="add" data-value="folder">Tambah satu folder</button>
+        <button class="big-btn" data-cmd="add" data-value="engine">Impor dari Wallpaper Engine (video &amp; web)</button>
+        <button class="big-btn" data-cmd="workshop">Buka Steam Workshop</button>
+      </section>
+      <section class="page" id="page-settings">
+        <h2>Tema</h2>
+        <div class="themes" id="themes"></div>
+        <h2>Jendela</h2>
+        <div class="row"><span>Efek latar</span>
+          <select id="material">
+            <option value="transparent">Transparan</option><option value="acrylic">Acrylic (blur)</option>
+            <option value="mica">Mica</option><option value="solid">Solid</option>
+          </select></div>
+        <label class="row"><span>Kepekatan</span><input type="range" id="opacity" min="40" max="100"></label>
+        <h2>Perilaku</h2>
+        <label class="row"><span>Jeda saat ada aplikasi layar penuh</span><input type="checkbox" id="pauseFullscreen"></label>
+        <label class="row"><span>Jalankan saat Windows menyala</span><input type="checkbox" id="autostart"></label>
+      </section>
+    </main>
+    <aside>
+      <div id="big"></div>
+      <h1 id="name"></h1>
+      <div class="sub" id="sub"></div>
+      <div class="actions">
+        <button id="set">Pasang</button>
+        <button id="remove" title="Hapus dari daftar (file tidak dihapus)"></button>
+        <button id="fav" title="Favorit"></button>
+        <button id="edit" title="Ganti nama"></button>
+      </div>
+      <div class="info" id="info"></div>
+      <div class="box">
+        <label class="row"><span>Volume</span><input type="range" id="volume" min="0" max="100"></label>
+        <label class="row"><span>Putar animasi</span><input type="checkbox" id="playing"></label>
+        <button class="big-btn" data-cmd="random" style="margin:8px 0 0;text-align:center">Wallpaper acak</button>
+      </div>
+    </aside>
+  </div>
 </div>
 <script src="/scenes.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const send = (cmd, value) => window.ipc?.postMessage(JSON.stringify({ cmd, value }));
-let state = { items: [], current: '', paused: false }, gridKey = '';
+const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  all: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  fav: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/>',
+  add: '<path d="M12 5v14M5 12h14"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  scene: '<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+  video: '<path d="M4 4h16v16H4zM8 4v16M16 4v16"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  image: '<path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4"/>',
+};
+const THEMES = [['midnight', 'Midnight', '#a8cdf5', '#12151b'], ['amoled', 'AMOLED', '#e8e8ee', '#000'],
+  ['ocean', 'Ocean', '#6fe0e6', '#061e2c'], ['sakura', 'Sakura', '#ffb0cf', '#2a1422'],
+  ['emerald', 'Emerald', '#8ce8b4', '#091e16'], ['crimson', 'Crimson', '#ff9a9a', '#220b0f'], ['violet', 'Violet', '#c6b2ff', '#18112d']];
+const TYPE = { scene: 'Scene', video: 'Video', web: 'Web', image: 'Gambar' };
+let state = { items: [], current: '', favorites: [] }, view = 'all', picked = '', gridKey = '', bigKey = '';
 
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+// Warna label kartu diambil dari rata-rata warna pratinjaunya.
+function tint(card, source) {
+  try {
+    const c = el('canvas', { width: 1, height: 1 }).getContext('2d');
+    c.drawImage(source, 0, 0, 1, 1);
+    const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+    if (a) card.style.background = `rgb(${r * .55 | 0},${g * .55 | 0},${b * .55 | 0})`;
+  } catch {}
+}
+
+function preview(item, w, h, card) {
+  let node;
+  if (item.thumb || item.kind === 'image') {
+    node = el('img', { src: item.thumb || item.media, loading: 'lazy', alt: '' });
+    if (card) node.onload = () => tint(card, node);
+  } else if (item.kind === 'video') {
+    node = el('video', { src: item.media + '#t=1', preload: 'metadata', muted: true });
+    if (card) node.onseeked = node.onloadeddata = () => tint(card, node);
+  } else if (item.kind === 'scene') {
+    node = el('canvas', { width: w, height: h });
+    XenScene(item.scene)?.(node.getContext('2d'), w, h, 10);
+    if (card) tint(card, node);
+  } else {
+    node = el('div');
+  }
   return node;
 }
 
-function preview(item) {
-  if (item.thumb) return el('img', { src: item.thumb, loading: 'lazy' });
-  if (item.kind === 'image') return el('img', { src: item.media, loading: 'lazy' });
-  if (item.kind === 'video') return el('video', { src: item.media + '#t=1', preload: 'metadata', muted: true });
-  if (item.kind === 'scene') {
-    const c = el('canvas', { width: 320, height: 180 });
-    XenScene(item.scene)?.(c.getContext('2d'), 320, 180, 10);
-    return c;
-  }
-  return '';
+function makeCard(item) {
+  const card = el('div', { className: 'card', tabIndex: 0, title: item.name + ' (klik dua kali untuk memasang)' });
+  const shot = el('div', { className: 'shot' }, preview(item, 250, 300, card));
+  if (item.id === state.current) shot.append(el('span', { className: 'live', textContent: 'Aktif' }));
+  const kind = el('i', { innerHTML: icon(ICONS[item.kind]) });
+  card.append(shot, el('div', { className: 'label' }, el('span', { textContent: item.name }), kind));
+  card.dataset.id = item.id;
+  card.onclick = () => { picked = item.id; render(); };
+  card.ondblclick = () => send('select', item.id);
+  card.onkeydown = (e) => { if (e.key === 'Enter') send('select', item.id); if (e.key === ' ') { e.preventDefault(); card.onclick(); } };
+  return card;
 }
 
-function renderGrid() {
+const size = (n) => n == null ? 'Bawaan' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
+
+function renderDetail() {
+  const item = state.items.find((i) => i.id === picked);
+  if (!item) return;
+  const key = item.id + item.name;
+  if (key !== bigKey) {
+    bigKey = key;
+    $('big').replaceChildren(preview(item, 488, 366));
+    $('name').textContent = item.name;
+  }
+  $('sub').textContent = item.kind === 'scene' ? 'Xenora' : 'Koleksi Anda';
+  $('set').textContent = item.id === state.current ? 'Terpasang' : 'Pasang';
+  $('remove').disabled = $('edit').disabled = item.kind === 'scene';
+  $('fav').classList.toggle('fav', item.favorite);
+  const rows = ['Tipe: ' + TYPE[item.kind], 'Ukuran: ' + size(item.size),
+    item.favorite ? 'Favorit' : 'Belum favorit', item.modified ? new Date(item.modified * 1000).toLocaleDateString('id-ID') : 'Animasi'];
+  $('info').replaceChildren(...rows.map((t) => el('span', { textContent: t })));
+}
+
+function render() {
   const term = $('search').value.trim().toLowerCase();
-  const shown = state.items.filter((i) => i.name.toLowerCase().includes(term));
-  const key = shown.map((i) => i.id).join();
+  const listing = view === 'all' || view === 'fav';
+  $('grid').style.display = listing ? '' : 'none';
+  for (const page of ['add', 'settings']) $('page-' + page).style.display = view === page ? 'block' : 'none';
+  const shown = state.items.filter((i) => i.name.toLowerCase().includes(term) && (view !== 'fav' || i.favorite));
+  const key = view + state.current + shown.map((i) => i.id + i.name).join();
   if (key !== gridKey) {
     gridKey = key;
-    $('grid').replaceChildren(...shown.map((item) => {
-      const card = el('div', { className: 'card', tabIndex: 0, title: item.name },
-        el('div', { className: 'shot' }, preview(item), el('span', { className: 'badge ' + item.kind, textContent: item.kind })),
-        el('div', { className: 'name', textContent: item.name }));
-      card.dataset.id = item.id;
-      card.onclick = () => send('select', item.id);
-      card.onkeydown = (e) => { if (e.key === 'Enter' && e.target === card) send('select', item.id); };
-      if (item.kind !== 'scene') {
-        const x = el('button', { className: 'remove', textContent: '✕', title: 'Hapus dari daftar (file tidak dihapus)' });
-        x.onclick = (e) => { e.stopPropagation(); send('remove', item.id); };
-        card.append(x);
-      }
-      return card;
-    }));
+    $('grid').replaceChildren(...(shown.length ? shown.map(makeCard)
+      : [el('div', { className: 'empty', textContent: view === 'fav' ? 'Belum ada favorit. Klik bintang di panel kanan.' : 'Tidak ketemu.' })]));
   }
-  for (const card of $('grid').children) card.classList.toggle('active', card.dataset.id === state.current);
+  for (const card of $('grid').children) card.classList.toggle('on', card.dataset.id === picked);
+  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.view === view);
+  renderDetail();
 }
 
-const paint = () => $('volume').style.setProperty('--p', $('volume').value + '%');
+for (const [id, label] of [['all', 'Semua'], ['fav', 'Favorit'], ['add', 'Tambah'], ['settings', 'Setelan']]) {
+  const b = el('button', { innerHTML: icon(ICONS[id]) + label, className: id === 'settings' ? 'push' : '' });
+  b.dataset.view = id;
+  b.onclick = () => { view = id; render(); };
+  $('nav').append(b);
+}
+for (const [id, label, accent, bg] of THEMES) {
+  const swatch = el('i');
+  swatch.style.background = `linear-gradient(135deg, ${bg} 55%, ${accent} 55%)`;
+  const b = el('button', { className: 'theme' }, swatch, label);
+  b.dataset.theme = id;
+  b.onclick = () => send('theme', id);
+  $('themes').append(b);
+}
+$('remove').innerHTML = icon(ICONS.trash);
+$('fav').innerHTML = icon(ICONS.fav);
+$('edit').innerHTML = icon(ICONS.edit);
+
+const paint = (input) => input.style.setProperty('--p', (input.value - input.min) / (input.max - input.min) * 100 + '%');
+const applyOpacity = (v) => document.body.style.setProperty('--alpha', v);
 
 window.setState = (next) => {
+  const changed = next.current !== state.current;
   state = next;
-  const item = state.items.find((i) => i.id === state.current);
-  $('title').textContent = item?.name ?? 'Xenora';
-  $('status').textContent = state.paused ? '· dijeda' : '· dipilih di sini';
-  $('pause').textContent = state.paused ? '▶' : '❚❚';
-  $('volume').value = Math.round(state.volume * 100); paint();
+  if (changed || !state.items.some((i) => i.id === picked)) picked = state.current;
+  document.body.dataset.theme = state.theme;
+  applyOpacity(state.opacity);
+  $('volume').value = Math.round(state.volume * 100);
+  $('opacity').value = Math.round(state.opacity * 100);
+  paint($('volume')); paint($('opacity'));
+  $('material').value = state.material;
+  $('playing').checked = !state.paused;
   $('pauseFullscreen').checked = state.pauseFullscreen;
   $('autostart').checked = state.autostart;
-  $('material').value = state.material;
   $('notice').textContent = state.notice;
-  document.body.dataset.material = state.material;
-  renderGrid();
+  for (const b of $('themes').children) b.classList.toggle('on', b.dataset.theme === state.theme);
+  render();
 };
 
-$('search').oninput = renderGrid;
-$('volume').oninput = () => { paint(); send('volume', $('volume').value / 100); };
-$('volume').onchange = () => send('save');
-$('pause').onclick = () => send('paused', !state.paused);
+$('search').oninput = () => { if (view === 'add' || view === 'settings') view = 'all'; render(); };
+$('set').onclick = () => send('select', picked);
+$('remove').onclick = () => send('remove', picked);
+$('fav').onclick = () => send('favorite', picked);
+$('edit').onclick = () => {
+  const item = state.items.find((i) => i.id === picked);
+  const input = el('input', { value: item.name, maxLength: 80 });
+  let done = false;
+  const finish = (save) => {
+    if (done) return;
+    done = true;
+    bigKey = '';
+    if (save && input.value.trim()) send('rename', { id: item.id, name: input.value });
+    renderDetail();
+  };
+  input.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
+  input.onblur = () => finish(true);
+  $('name').replaceChildren(input);
+  input.select();
+};
+$('volume').oninput = () => { paint($('volume')); send('volume', $('volume').value / 100); };
+$('opacity').oninput = () => { paint($('opacity')); applyOpacity($('opacity').value / 100); send('opacity', $('opacity').value / 100); };
+$('volume').onchange = $('opacity').onchange = () => send('save');
+$('playing').onchange = (e) => send('paused', !e.target.checked);
 for (const id of ['pauseFullscreen', 'autostart']) $(id).onchange = (e) => send(id, e.target.checked);
 $('material').onchange = (e) => send('material', e.target.value);
 for (const b of document.querySelectorAll('[data-cmd]')) b.onclick = () => send(b.dataset.cmd, b.dataset.value);
-$('bar').onmousedown = (e) => { if (e.button === 0 && !e.target.closest('button')) send('drag'); };
+$('bar').onmousedown = (e) => { if (e.button === 0 && !e.target.closest('button,input')) send('drag'); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape') send('hide'); });
 addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Pratinjau scene di panel kanan ikut bergerak.
+let last = 0;
+(function animate(now = 0) {
+  requestAnimationFrame(animate);
+  if (now - last < 50) return;
+  last = now;
+  const item = state.items.find((i) => i.id === picked), canvas = $('big').firstChild;
+  if (item?.kind === 'scene' && canvas?.getContext)
+    XenScene(item.scene)?.(canvas.getContext('2d'), canvas.width, canvas.height, 10 + now / 1000);
+})();
 send('ready');
 </script>
 </html>

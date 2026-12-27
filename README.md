@@ -17,7 +17,8 @@ WebView2 Runtime sudah terpasang di Windows 11 dan sebagian besar Windows 10.
 - Wallpaper di belakang ikon desktop, satu per monitor (suara dari monitor utama)
 - Tipe: scene bawaan, video, gambar/GIF, web (HTML)
 - Impor video & web dari Wallpaper Engine (Steam). Tipe "scene" WE tidak didukung (format tertutup)
-- Panel Acrylic / Mica / Glass, pencarian, volume, jeda, acak, ikon tray
+- UI dengan sidebar, grid, panel detail, favorit, ganti nama, 7 tema
+- Latar jendela Transparan / Acrylic / Mica / Solid, pencarian, volume, jeda, acak, ikon tray
 - Jeda otomatis saat aplikasi fullscreen/maximize, autostart Windows
 
 Efek kaca butuh "Transparency effects" aktif (Settings > Personalization > Colors).
