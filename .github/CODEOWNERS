@@ -1,0 +1,6 @@
+# Owner per path. Review otomatis diminta saat PR menyentuh path terkait.
+# Repo: altfghsn-code/Xenora — backend dikerjakan raysm45, frontend altfghsn-code.
+
+/src/          @altfghsn-code
+/src-tauri/    @raysm45
+/docs/API.md   @raysm45 @altfghsn-code
